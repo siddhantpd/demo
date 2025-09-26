@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Carousel with Shayari</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
+    
+    <style>
+      body {
+        display: flex;
+        flex-direction: column; /* --- UPDATED: To stack carousel and shayari vertically --- */
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(150, 20, 20, 0.5) 0%,
+          #000 70%
+        );
+        overflow: hidden;
+        font-family: sans-serif;
+        position: relative;
+        padding: 10px;
+        box-sizing: border-box;
+      }
+
+      .hearts-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .heart-star {
+        position: absolute;
+        bottom: -20px;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.7);
+        animation: subtleFloat 15s infinite linear;
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+      }
+
+      @keyframes subtleFloat {
+        0% {
+          transform: translateY(0);
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 0.9;
+        }
+        100% {
+          transform: translateY(-100vh);
+          opacity: 0;
+        }
+      }
+      
+      .carousel-container {
+        margin-top: 100px;
+        perspective: 1000px;
+        width: 300px;
+        height: 400px;
+        z-index: 10;
+        flex-shrink: 0; /* Prevents carousel from shrinking */
+      }
+
+      .carousel {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transform: rotateX(-25deg);
+        cursor: grab;
+        will-change: transform;
+      }
+
+      .carousel.is-dragging {
+        cursor: grabbing;
+      }
+
+      .carousel-item {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 180px;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 5px;
+        border: 5px solid white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        transform: translate(-50%, -50%);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+
+      /* --- NEW: Shayari Container Styling --- */
+      .shayari-container {
+        color: #fff;
+        text-align: center;
+        margin-top: 30px;
+        padding: 15px 25px;
+        max-width: 90%;
+        width: 500px; /* Set a base width */
+        z-index: 10;
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.8rem;
+        text-shadow: 0 0 10px rgba(255, 105, 180, 0.8); /* Pink glow */
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-sizing: border-box;
+      }
+
+      /* --- Responsive --- */
+      @media (max-width: 600px) {
+        body {
+            justify-content: flex-start; /* Align to top on small screens */
+            padding-top: 5vh;
+        }
+        .carousel-container {
+          width: 220px;
+          height: 300px;
+        }
+        .carousel-item {
+          width: 130px;
+          height: 180px;
+          border-width: 3px;
+        }
+        .heart-star {
+            font-size: 10px;
+        }
+        .shayari-container {
+            font-size: 1.3rem;
+            margin-top: 25px;
+            width: 90%; /* Take more width on smaller screens */
+            padding: 10px 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hearts-container" id="hearts-container"></div>
+
+    <div class="carousel-container">
+      <div class="carousel">
+        <img src="Photo/1.jpg" alt="Photo 1" class="carousel-item" />
+        <img src="Photo/2.jpg" alt="Photo 2" class="carousel-item" />
+        <img src="Photo/3.jpg" alt="Photo 3" class="carousel-item" />
+        <img src="Photo/4.jpg" alt="Photo 4" class="carousel-item" />
+        <img src="Photo/5.jpg" alt="Photo 5" class="carousel-item" />
+        <img src="Photo/6.jpg" alt="Photo 6" class="carousel-item" />
+      </div>
+    </div>
+    
+    <div class="shayari-container">
+        <p>Suno... Tumhari ek muskurahat hi kaafi hai, mere dil ki har dhadkan badhane ke liye.</p>
+    </div>
+
+    <script>
+      // Baaki JavaScript code waisa hi rahega...
+      const heartsContainer = document.getElementById("hearts-container");
+      const numHeartStars = 70;
+      function createHeartStar() {
+        const heart = document.createElement("div");
+        heart.className = "heart-star";
+        heart.innerHTML = "♥";
+        heart.style.left = `${Math.random() * 100}vw`;
+        heart.style.animationDuration = `${10 + Math.random() * 10}s`;
+        heart.style.animationDelay = `${Math.random() * 15}s`;
+        heart.style.fontSize = `${8 + Math.random() * 10}px`;
+        heart.style.opacity = `${0.5 + Math.random() * 0.5}`;
+        heartsContainer.appendChild(heart);
+        heart.addEventListener('animationend', () => {
+          heart.remove();
+          createHeartStar();
+        });
+      }
+      for (let i = 0; i < numHeartStars; i++) {
+        createHeartStar();
+      }
+      const carousel = document.querySelector(".carousel");
+      const items = document.querySelectorAll(".carousel-item");
+      const numItems = items.length;
+      const angle = 360 / numItems;
+      let isDragging = false, startX, lastX, rotationY = 0, velocity = 0;
+      const dragFactor = 0.5, friction = 0.95; 
+      function setupCarousel() {
+        const translateZ = window.innerWidth < 600 ? 160 : 250;
+        items.forEach((item, i) => {
+          const itemAngle = angle * i;
+          item.style.transform = `translate(-50%, -50%) rotateY(${itemAngle}deg) translateZ(${translateZ}px)`;
+        });
+      }
+      function updateCarouselRotation() {
+        if (!isDragging) {
+          velocity *= friction;
+          if (Math.abs(velocity) < 0.1) return;
+          rotationY += velocity;
+        }
+        carousel.style.transform = `rotateX(-25deg) rotateY(${rotationY}deg)`;
+        requestAnimationFrame(updateCarouselRotation);
+      }
+      function startDrag(e) {
+        isDragging = true;
+        startX = e.clientX ?? e.touches[0].clientX;
+        lastX = startX;
+        velocity = 0;
+        carousel.classList.add("is-dragging");
+        requestAnimationFrame(updateCarouselRotation);
+      }
+      function onDrag(e) {
+        if (!isDragging) return;
+        const currentX = e.clientX ?? e.touches[0].clientX;
+        const dx = currentX - lastX;
+        rotationY += dx * dragFactor;
+        velocity = dx * dragFactor;
+        lastX = currentX;
+        carousel.style.transform = `rotateX(-25deg) rotateY(${rotationY}deg)`;
+      }
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        carousel.classList.remove("is-dragging");
+      }
+      function debounce(func, wait = 20) {
+        let timeout;
+        return function(...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+      }
+      setupCarousel();
+      window.addEventListener('resize', debounce(setupCarousel));
+      carousel.addEventListener("mousedown", startDrag);
+      document.addEventListener("mousemove", onDrag);
+      document.addEventListener("mouseup", endDrag);
+      carousel.addEventListener("touchstart", startDrag, { passive: true });
+      document.addEventListener("touchmove", onDrag, { passive: true });
+      document.addEventListener("touchend", endDrag);
+    </script>
+  </body>
+</html>
